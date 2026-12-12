@@ -29,7 +29,7 @@ export function StoreSettingsForm({ initial }: { initial: StoreSettingsInput }) 
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-lg border bg-card p-6">
+    <form method="post" onSubmit={onSubmit} className="rounded-lg border bg-card p-6">
       <Section title="Store details" description="Shown on invoices and the Contact page.">
         <TextField id="storeName" label="Store name" required {...text('storeName')} />
         <TextField id="supportEmail" label="Support email" type="email" {...text('supportEmail')} />

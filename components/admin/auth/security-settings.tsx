@@ -35,7 +35,7 @@ export function SecuritySettings({ canDisable }: { canDisable: boolean }) {
 
   return (
     <div className="grid gap-6">
-      <form onSubmit={(event) => run(event, 'codes')} className="grid gap-2 sm:max-w-sm">
+      <form method="post" onSubmit={(event) => run(event, 'codes')} className="grid gap-2 sm:max-w-sm">
         <Label htmlFor="codes-password">Get new backup codes</Label>
         <p className="text-muted-foreground text-xs">Your old backup codes stop working.</p>
         <div className="flex gap-2">
@@ -54,7 +54,7 @@ export function SecuritySettings({ canDisable }: { canDisable: boolean }) {
       </form>
 
       {canDisable ? (
-        <form onSubmit={(event) => run(event, 'disable')} className="grid gap-2 sm:max-w-sm">
+        <form method="post" onSubmit={(event) => run(event, 'disable')} className="grid gap-2 sm:max-w-sm">
           <Label htmlFor="disable-password">Turn off two-step verification</Label>
           <div className="flex gap-2">
             <Input id="disable-password" name="password" type="password" placeholder="Your password" required />

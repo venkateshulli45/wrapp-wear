@@ -36,7 +36,7 @@ export function SignUpForm({ afterSignIn }: { afterSignIn?: AfterSignIn }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form method="post" onSubmit={onSubmit} className="grid gap-4">
       <div className="grid gap-2">
         <Label htmlFor="name">Your name</Label>
         <Input id="name" name="name" autoComplete="name" required autoFocus />

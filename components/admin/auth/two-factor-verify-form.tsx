@@ -37,7 +37,7 @@ export function TwoFactorVerifyForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form method="post" onSubmit={onSubmit} className="grid gap-4">
       <div className="grid gap-2">
         <Label htmlFor="code">{useBackup ? 'Backup code' : 'Code'}</Label>
         <Input

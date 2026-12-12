@@ -100,7 +100,7 @@ export function BanDialog({ userId, name }: { userId: string; name: string }) {
           <DialogTitle>Ban {name}</DialogTitle>
           <DialogDescription>They’ll be signed out everywhere and can’t sign in until the ban ends.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={onSubmit} className="grid gap-4">
+        <form method="post" onSubmit={onSubmit} className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="ban-reason">Reason</Label>
             <Textarea

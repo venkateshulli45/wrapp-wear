@@ -26,7 +26,7 @@ export function AcceptInviteForm({ token, email }: { token: string; email: strin
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form method="post" onSubmit={onSubmit} className="grid gap-4">
       <input type="hidden" name="username" value={email} autoComplete="username" />
       <div className="grid gap-2">
         <Label htmlFor="name">Your name</Label>

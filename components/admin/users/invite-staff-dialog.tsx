@@ -76,7 +76,7 @@ export function InviteStaffDialog({ actorRole }: { actorRole: Role }) {
             </Button>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="grid gap-4">
+          <form method="post" onSubmit={onSubmit} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="invite-email">Email</Label>
               <Input id="invite-email" name="email" type="email" required autoFocus />

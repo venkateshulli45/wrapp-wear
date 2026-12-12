@@ -59,7 +59,7 @@ export function TwoFactorSetup({ doneHref = '/admin' }: { doneHref?: string }) {
 
   if (step.name === 'password') {
     return (
-      <form onSubmit={start} className="grid gap-4">
+      <form method="post" onSubmit={start} className="grid gap-4">
         <div className="grid gap-2">
           <Label htmlFor="password">Confirm your password</Label>
           <Input id="password" name="password" type="password" autoComplete="current-password" required autoFocus />
@@ -78,7 +78,7 @@ export function TwoFactorSetup({ doneHref = '/admin' }: { doneHref?: string }) {
 
   if (step.name === 'scan') {
     return (
-      <form onSubmit={confirm} className="grid gap-4">
+      <form method="post" onSubmit={confirm} className="grid gap-4">
         <p className="text-sm">Scan this with your authenticator app, then enter the code it shows.</p>
         {/* biome-ignore lint/performance/noImgElement: data-URL QR code, not a remote image */}
         <img

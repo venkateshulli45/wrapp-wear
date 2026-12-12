@@ -52,7 +52,7 @@ export function AddressForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3">
+    <form method="post" onSubmit={onSubmit} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
           id="fullName"

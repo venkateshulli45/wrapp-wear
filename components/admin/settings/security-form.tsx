@@ -36,7 +36,7 @@ export function SecuritySettingsForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-lg border bg-card p-6">
+    <form method="post" onSubmit={onSubmit} className="rounded-lg border bg-card p-6">
       <Section title="Sign-in length" description="New limits apply from each person’s next sign-in.">
         <TextField
           id="customerDays"

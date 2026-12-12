@@ -95,7 +95,7 @@ function ShipDialog({ orderId, orderNumber }: { orderId: string; orderNumber: st
           <DialogTitle>Ship {orderNumber}</DialogTitle>
           <DialogDescription>Tracking updates come in automatically once Delhivery scans the parcel.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={onSubmit} className="grid gap-4">
+        <form method="post" onSubmit={onSubmit} className="grid gap-4">
           <RadioGroup
             value={carrier}
             onValueChange={(value) => setCarrier(value as 'delhivery' | 'local')}
@@ -160,7 +160,7 @@ function CancelDialog({ orderId, orderNumber, status }: { orderId: string; order
             The items go back into stock. Refund any online payment from the payment panel once refunds are connected.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={onSubmit} className="grid gap-4">
+        <form method="post" onSubmit={onSubmit} className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="reason">Reason</Label>
             <Textarea id="reason" name="reason" required rows={3} placeholder="For example: customer asked to cancel" />
@@ -180,6 +180,7 @@ export function AddNoteForm({ orderId }: { orderId: string }) {
   const [pending, startTransition] = useTransition();
   return (
     <form
+      method="post"
       className="grid gap-2"
       onSubmit={(event) => {
         event.preventDefault();

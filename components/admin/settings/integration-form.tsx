@@ -57,7 +57,7 @@ export function IntegrationForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-lg border bg-card p-6">
+    <form method="post" onSubmit={onSubmit} className="rounded-lg border bg-card p-6">
       {!state.readable ? (
         <p role="alert" className="mb-6 rounded-md bg-[var(--danger-soft)] px-4 py-3 text-destructive text-sm">
           Stored keys can’t be read — re-enter them. This happens when the server’s encryption key changes. Until then{' '}
