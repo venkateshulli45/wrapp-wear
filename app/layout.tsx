@@ -15,11 +15,11 @@ const geistMono = Geist_Mono({
 });
 
 // Change these per project.
-const APP_NAME = 'Full-stack Base';
+const APP_NAME = 'Wrrap Wear';
 
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
-  description: 'Next.js starter with Postgres, Drizzle and Better Auth.',
+  description: 'Premium clothing from Visakhapatnam, delivered to your door.',
 };
 
 export default function RootLayout({

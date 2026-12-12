@@ -1,4 +1,4 @@
-# Full-stack base (Next.js + Postgres)
+# Wrrap Wear (Next.js + Postgres)
 
 Next.js 16 App Router starter with **PostgreSQL**, **Drizzle ORM**, **Better Auth** (email + password sessions), **shadcn/ui** and **Biome**.
 
@@ -14,6 +14,8 @@ Next.js 16 App Router starter with **PostgreSQL**, **Drizzle ORM**, **Better Aut
 pnpm install
 cp .env.example .env.local   # then set BETTER_AUTH_SECRET (openssl rand -hex 32)
 pnpm db:up                   # Postgres 17 in Docker on localhost:5433
+# or, without Docker:
+pnpm db:local                # embedded Postgres 17 on localhost:5433 (keep it running)
 ```
 
 Env vars are validated with zod in `lib/env.ts` when the server starts. A missing or invalid
@@ -27,6 +29,8 @@ Edit `.env.local`:
 | `BETTER_AUTH_SECRET` | Auth secret (`openssl rand -hex 32`) |
 | `BETTER_AUTH_URL` | Server-side app URL, e.g. `http://localhost:3000` |
 | `NEXT_PUBLIC_APP_URL` | Browser-side app URL (optional, defaults to the current origin) |
+| `INTEGRATION_ENCRYPTION_KEY` | Encrypts external app keys saved in admin settings (`openssl rand -base64 32`) |
+| `CRON_SECRET` | Protects scheduled job routes under `/api/cron` (`openssl rand -hex 32`) |
 
 ## Develop
 
@@ -57,6 +61,7 @@ Rules: numeric `NNN_description.sql` names, one logical change per file, and nev
 | `pnpm dev` | Apply migrations, then start the dev server |
 | `pnpm build` / `pnpm start` | Production build / server |
 | `pnpm db:up` / `pnpm db:down` | Start / stop the Docker Postgres |
+| `pnpm db:local` | Run an embedded Postgres 17 without Docker (data in `.pgdata/`) |
 | `pnpm migration` | Apply pending `.sql` files from `migration/` |
 | `pnpm lint` | Biome lint (includes Next.js and React rules) |
 | `pnpm format` | Biome format + safe fixes |

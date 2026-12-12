@@ -17,6 +17,13 @@ export const envSchema = z.object({
     error: (issue) => (issue.input === undefined ? 'is required' : 'must be a full URL, e.g. http://localhost:3000'),
   }),
   NEXT_PUBLIC_APP_URL: z.url().optional().or(z.literal('')),
+  INTEGRATION_ENCRYPTION_KEY: z
+    .string({ error: 'is required' })
+    .refine(
+      (value) => /^[A-Za-z0-9+/]+={0,2}$/.test(value) && Buffer.from(value, 'base64').length === 32,
+      'must be 32 random bytes in base64 (openssl rand -base64 32)',
+    ),
+  CRON_SECRET: z.string({ error: 'is required' }).min(32, 'must be at least 32 characters (openssl rand -hex 32)'),
 });
 
 export type Env = z.infer<typeof envSchema>;
