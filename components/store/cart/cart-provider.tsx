@@ -34,6 +34,8 @@ type CartContextValue = {
   count: number;
   add: (variantId: string, quantity?: number) => Promise<Outcome>;
   setQuantity: (variantId: string, quantity: number) => Promise<Outcome>;
+  /** After an order is placed from the cart, which empties it. */
+  clear: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -92,6 +94,7 @@ export function CartProvider({
         setCount(result.data.count);
         return { ok: true, quantity: result.data.quantity, capped: result.data.capped };
       },
+      clear: () => setCount(0),
       setQuantity: async (variantId, quantity) => {
         if (!signedIn) return guestUpdate(variantId, () => quantity);
         const result = await setCartQuantity({ variantId, quantity });

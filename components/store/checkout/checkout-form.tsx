@@ -4,6 +4,7 @@ import { Banknote, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { placeOrder } from '@/app/(store)/checkout/actions';
+import { useCart } from '@/components/store/cart/cart-provider';
 import { ProductImage } from '@/components/product-image';
 import { AddressForm, AddressSummary, emptyAddress } from '@/components/store/address-form';
 import type { SavedAddress } from '@/lib/addresses/core';
@@ -31,6 +32,7 @@ export function CheckoutForm({
   prepaidDiscountPercent: number;
 }) {
   const router = useRouter();
+  const cart = useCart();
   const [addressId, setAddressId] = useState<string | null>(addresses[0]?.id ?? null);
   const [adding, setAdding] = useState(addresses.length === 0);
   const codAllowed = totals.cod.codAllowed;
@@ -49,9 +51,10 @@ export function CheckoutForm({
     startTransition(async () => {
       const result = await placeOrder({ addressId, paymentMethod: method, source });
       if (!result.ok) return setError(result.error);
+      if (source.kind === 'cart') cart.clear();
+      // Navigate only: refreshing checkout now (cart empty) would redirect and cancel this navigation.
       if (result.data.status === 'pending_payment') router.push(`/checkout/pay/${result.data.orderNumber}`);
       else router.push(`/account/orders/${result.data.orderNumber}?placed=1`);
-      router.refresh();
     });
   }
 

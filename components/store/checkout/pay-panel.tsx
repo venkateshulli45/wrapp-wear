@@ -66,7 +66,6 @@ export function PayPanel({
               const result = await switchToCod({ orderNumber });
               if (!result.ok) return setError(result.error);
               router.push(`/account/orders/${orderNumber}?placed=1`);
-              router.refresh();
             })
           }
           className="h-11 rounded-md border font-medium text-sm hover:bg-muted"
