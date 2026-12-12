@@ -13,6 +13,12 @@ describe('safeRedirect', () => {
     'https://evil.com',
     '//evil.com',
     '/\\evil.com',
+    // Browsers drop tabs and newlines in URLs, so these become //evil.com.
+    '/\t/evil.com',
+    '/\n/evil.com',
+    '/\r\n/evil.com',
+    '\t//evil.com',
+    '/./\\evil.com',
     'dashboard',
   ])('falls back for %j', (value) => {
     expect(safeRedirect(value)).toBe('/dashboard');
