@@ -9,9 +9,9 @@ export type Column<Row> = {
   className?: string;
 };
 
-type SearchParams = Record<string, string | string[] | undefined>;
+export type SearchParams = Record<string, string | string[] | undefined>;
 
-function pageHref(basePath: string, searchParams: SearchParams, page: number) {
+export function pageHref(basePath: string, searchParams: SearchParams, page: number) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
     if (key === 'page' || value === undefined) continue;
@@ -44,10 +44,6 @@ export function DataTable<Row>({
   searchParams: SearchParams;
   emptyText: string;
 }) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const last = Math.min(total, page * pageSize);
-
   return (
     <div className="overflow-hidden rounded-lg border bg-card">
       <Table>
@@ -80,21 +76,42 @@ export function DataTable<Row>({
           )}
         </TableBody>
       </Table>
-      {total > pageSize ? (
-        <div className="flex items-center justify-between border-t px-4 py-2.5 text-muted-foreground text-sm">
-          <span>
-            {first}–{last} of {total}
-          </span>
-          <div className="flex gap-1">
-            <PageLink href={pageHref(basePath, searchParams, page - 1)} disabled={page <= 1}>
-              Previous
-            </PageLink>
-            <PageLink href={pageHref(basePath, searchParams, page + 1)} disabled={page >= pages}>
-              Next
-            </PageLink>
-          </div>
-        </div>
-      ) : null}
+      <TablePagination total={total} page={page} pageSize={pageSize} basePath={basePath} searchParams={searchParams} />
+    </div>
+  );
+}
+
+/** "1–25 of 80" with Previous/Next links that keep the current filters. Renders nothing for one page. */
+export function TablePagination({
+  total,
+  page,
+  pageSize,
+  basePath,
+  searchParams,
+}: {
+  total: number;
+  page: number;
+  pageSize: number;
+  basePath: string;
+  searchParams: SearchParams;
+}) {
+  if (total <= pageSize) return null;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const first = (page - 1) * pageSize + 1;
+  const last = Math.min(total, page * pageSize);
+  return (
+    <div className="flex items-center justify-between border-t px-4 py-2.5 text-muted-foreground text-sm">
+      <span>
+        {first}–{last} of {total}
+      </span>
+      <div className="flex gap-1">
+        <PageLink href={pageHref(basePath, searchParams, page - 1)} disabled={page <= 1}>
+          Previous
+        </PageLink>
+        <PageLink href={pageHref(basePath, searchParams, page + 1)} disabled={page >= pages}>
+          Next
+        </PageLink>
+      </div>
     </div>
   );
 }

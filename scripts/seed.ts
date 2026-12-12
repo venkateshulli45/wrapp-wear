@@ -210,8 +210,8 @@ async function main() {
     };
     const actorFor = (status: OrderStatus) =>
       ['packed', 'shipped', 'cancelled'].includes(status) ? staff.order_manager : null;
-    const sourceFor = (status: OrderStatus): (typeof s.orderEventSource.enumValues)[number] => {
-      if (status === 'confirmed') return 'cashfree';
+    const sourceFor = (status: OrderStatus, cod: boolean): (typeof s.orderEventSource.enumValues)[number] => {
+      if (status === 'confirmed') return cod ? 'system' : 'cashfree';
       if (['packed', 'shipped', 'cancelled'].includes(status)) return 'admin';
       if (status === 'returned') return 'system';
       return 'delhivery';
@@ -296,7 +296,7 @@ async function main() {
           orderId: o.id,
           fromStatus: path[step - 1],
           toStatus: path[step],
-          source: sourceFor(path[step]),
+          source: sourceFor(path[step], isCod),
           actorUserId: actorFor(path[step]),
           createdAt: new Date(placedAt.getTime() + step * 5 * 3_600_000),
         });
