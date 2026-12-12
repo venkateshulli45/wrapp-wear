@@ -20,6 +20,8 @@ async function main() {
     password: 'postgres',
     persistent: true,
     authMethod: 'scram-sha-256',
+    // UTF-8 regardless of the Windows code page (names, ₹ amounts).
+    initdbFlags: ['--encoding=UTF8', '--locale=C'],
     onLog: () => {},
   });
 
