@@ -30,7 +30,9 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     ".next-claude/types/**/*.ts",
-    ".next-claude/dev/types/**/*.ts"
+    ".next-claude/dev/types/**/*.ts",
+    ".next-e2e/types/**/*.ts",
+    ".next-e2e/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules", ".next-*"]
 }

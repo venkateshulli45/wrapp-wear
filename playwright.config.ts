@@ -1,11 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
-
-const PORT = Number(process.env.PORT ?? 3000);
-const baseURL = `http://localhost:${PORT}`;
+import { E2E_BASE_URL, E2E_PORT, e2eDatabaseUrl } from './e2e/e2e-env';
 
 /**
- * End-to-end tests need a running Postgres (`pnpm db:up`) and a valid .env.local.
- * Locally this starts `pnpm dev` (which applies migrations); in CI it runs the production build.
+ * End-to-end tests run their own server on port 3200 against their own database
+ * (your DATABASE_URL with `_e2e` on the name), so they never touch your `pnpm dev` or its data.
+ * Locally the server is `next dev` in its own build folder; in CI it is the production build.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -15,18 +14,25 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  // `pnpm dev` compiles routes on first visit, which can take several seconds.
-  timeout: process.env.CI ? 30_000 : 60_000,
+  // `next dev` compiles routes on first visit, which can take several seconds.
+  timeout: process.env.CI ? 45_000 : 90_000,
   expect: { timeout: 15_000 },
   use: {
-    baseURL,
+    baseURL: E2E_BASE_URL,
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: process.env.CI ? 'pnpm start' : 'pnpm dev',
-    url: `${baseURL}/api/health`,
+    // Creates and migrates the e2e database first; the server's health check needs it.
+    command: `node --import tsx e2e/prepare-db.ts && pnpm exec next ${process.env.CI ? 'start' : 'dev'} --port ${E2E_PORT}`,
+    url: `${E2E_BASE_URL}/api/health`,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 180_000,
+    env: {
+      DATABASE_URL: e2eDatabaseUrl(),
+      NEXT_DIST_DIR: process.env.CI ? '.next' : '.next-e2e',
+      BETTER_AUTH_URL: E2E_BASE_URL,
+      NEXT_PUBLIC_APP_URL: E2E_BASE_URL,
+    },
   },
 });

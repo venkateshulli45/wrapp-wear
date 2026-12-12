@@ -6,10 +6,9 @@
  */
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
-import { config } from 'dotenv';
+import { loadEnvFiles } from './load-env';
 
-config({ path: '.env', quiet: true });
-config({ path: '.env.local', override: true, quiet: true });
+loadEnvFiles();
 
 function askHidden(question: string): Promise<string> {
   const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });

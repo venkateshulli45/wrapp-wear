@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, access } from 'node:fs/promises';
 import path from 'node:path';
-import { config } from 'dotenv';
 import postgres from 'postgres';
 
-config({ path: '.env' });
-config({ path: '.env.local', override: true });
+import { loadEnvFiles } from './load-env';
+
+loadEnvFiles();
 
 const MIGRATION_DIR = path.resolve(process.cwd(), 'migration');
 const TRACKING_TABLE = '_sql_migrations';

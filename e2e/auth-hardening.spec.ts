@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { enterTotp, ensureSuperAdmin, signIn } from './helpers/admin';
+import { E2E_BASE_URL } from './e2e-env';
 import { createConfirmedOrder, sql } from './helpers/db';
 import { totp } from './helpers/totp';
 
-const ORIGIN = { origin: 'http://localhost:3000' };
+const ORIGIN = { origin: E2E_BASE_URL };
 
 // Its own Super Admin, so these tests don't use up the shared e2e owner's device limit.
 const E2E_OWNER = { email: 'e2e-hardening@example.com', name: 'E2E Hardening', password: 'E2E-Hardening-Password-1' };
@@ -84,7 +85,7 @@ test('a Super Admin can still view the store as a customer, and come back', asyn
   await page.goto(`/admin/users/${order.customerId}`);
   await page.getByRole('button', { name: /^View store as/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'View store as customer' }).click();
-  await expect(page).toHaveURL('http://localhost:3000/');
+  await expect(page).toHaveURL(`${E2E_BASE_URL}/`);
   await expect(page.getByText('You’re viewing the store as E2E Customer.')).toBeVisible();
   await page.getByRole('button', { name: 'Back to admin' }).click();
   await expect(page).toHaveURL(/\/admin\/users/);

@@ -13,8 +13,8 @@ env:
   # Test-only values so the build and app can start in CI. Never use these in production.
   DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fullstack_base
   BETTER_AUTH_SECRET: ci-only-secret-not-for-production-0123456789abcdef
-  BETTER_AUTH_URL: http://localhost:3000
-  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  BETTER_AUTH_URL: http://localhost:3200
+  NEXT_PUBLIC_APP_URL: http://localhost:3200
   INTEGRATION_ENCRYPTION_KEY: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
   CRON_SECRET: ci-only-cron-secret-not-for-production-0123456789
 

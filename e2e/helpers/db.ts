@@ -1,15 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { config } from 'dotenv';
 import postgres from 'postgres';
+import { e2eDatabaseUrl } from '../e2e-env';
 
-config({ path: '.env', quiet: true });
-config({ path: '.env.local', override: true, quiet: true });
-
-/** Direct SQL for e2e setup (the app has no storefront checkout yet). */
+/** Direct SQL against the e2e database (never your development database). */
 export function sql() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is missing for e2e helpers.');
-  return postgres(url, { max: 1, onnotice: () => {} });
+  return postgres(e2eDatabaseUrl(), { max: 1, onnotice: () => {} });
 }
 
 /** A confirmed COD order with one item, ready to be packed. Returns its id and number. */

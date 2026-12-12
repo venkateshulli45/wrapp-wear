@@ -77,6 +77,27 @@ dev-only password printed by `pnpm db:seed`.
   as off until someone re-enters them.
 - **Every change** made in the admin is recorded in the audit log, with secrets redacted.
 
+## Store
+
+Customers shop at `/`: home (New Arrivals, Best Sellers), `/products` (search, category, size and price
+filters), `/p/<product>`, `/cart`, `/checkout`, `/account` (orders, addresses), `/wishlist` and `/track`.
+They sign up and sign in with a mobile number and password; the cart works before signing in and moves into
+the account at sign-in.
+
+- **Products** are created under Admin, Products by Super Admins, Admins and Catalog Managers. They start as
+  drafts and can only be published with a photo, a price no higher than the MRP, a description and stock in at
+  least one size. Photos go to `UPLOAD_DIR` (default `./uploads`) and are served from `/media/…`; back that
+  folder up with the database.
+- **Delivery area:** PIN codes starting 530/531 (Visakhapatnam), 535 (Vizianagaram), 532 (Srikakulam),
+  533 (East Godavari) and 534 (West Godavari) — see `lib/delivery/areas.ts`.
+- **Payment:** cash on delivery (rules under Settings, Store) and Cashfree online payment once its keys are
+  saved under Settings, External apps. Paste the webhook URL shown there into Cashfree. Unpaid online orders
+  are cancelled after 30 minutes by a scheduled job; run it every 5–10 minutes from the server's cron:
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<your-site>/api/cron/release-unpaid
+```
+
 ## Scripts
 
 | Script | What it does |
@@ -90,7 +111,7 @@ dev-only password printed by `pnpm db:seed`.
 | `pnpm format` | Biome format + safe fixes |
 | `pnpm type-check` | `tsc --noEmit` |
 | `pnpm test` / `pnpm test:watch` | Vitest unit tests (`**/*.test.ts`) |
-| `pnpm test:e2e` | Playwright tests in `e2e/` (needs `pnpm db:up` + `.env.local`) |
+| `pnpm test:e2e` | Playwright tests in `e2e/`; starts its own server on port 3200 with its own `<database>_e2e` database (needs Postgres running + `.env.local`) |
 | `pnpm check` | Biome check + type-check + unit tests |
 | `pnpm test:db` | Database tests (`**/*.db.test.ts`) against a separate `<db>_test` database |
 | `pnpm admin:create` | Create or promote a Super Admin |

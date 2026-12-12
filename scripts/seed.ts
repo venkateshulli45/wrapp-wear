@@ -4,10 +4,9 @@
  * across every order status, with history, payments, shipments, returns and a refund.
  * Refuses to run in production; safe to run twice (it stops if seed data exists).
  */
-import { config } from 'dotenv';
+import { loadEnvFiles } from './load-env';
 
-config({ path: '.env', quiet: true });
-config({ path: '.env.local', override: true, quiet: true });
+loadEnvFiles();
 
 const STAFF_PASSWORD = 'Seed-Password-123!';
 const CUSTOMER_PASSWORD = 'Seed-Customer-123!';
