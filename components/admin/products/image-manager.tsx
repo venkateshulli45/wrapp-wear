@@ -6,6 +6,7 @@ import { ProductImage } from '@/components/product-image';
 import { useRef, useTransition } from 'react';
 import { toast } from 'sonner';
 import { moveProductImage, removeProductImage, uploadProductImage } from '@/app/(admin)/admin/(shell)/products/actions';
+import { MAX_UPLOAD_BYTES } from '@/lib/media/limits';
 import { Button } from '@/components/ui/button';
 
 export function ImageManager({
@@ -23,11 +24,19 @@ export function ImageManager({
     if (!files?.length) return;
     startTransition(async () => {
       for (const file of Array.from(files)) {
+        if (file.size > MAX_UPLOAD_BYTES) {
+          toast.error(`${file.name}: Photos must be 5 MB or smaller.`);
+          continue;
+        }
         const form = new FormData();
         form.set('productId', productId);
         form.set('file', file);
-        const result = await uploadProductImage(form);
-        if (!result.ok) toast.error(`${file.name}: ${result.error}`);
+        try {
+          const result = await uploadProductImage(form);
+          if (!result.ok) toast.error(`${file.name}: ${result.error}`);
+        } catch {
+          toast.error(`${file.name}: Couldn’t upload this photo. Check your connection and try again.`);
+        }
       }
       if (input.current) input.current.value = '';
       router.refresh();
