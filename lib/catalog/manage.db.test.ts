@@ -140,3 +140,15 @@ describe('catalog management (db)', () => {
     expect(rows[0]).toMatchObject({ name, status: 'draft', stock: 0, categoryName: expect.stringMatching(/^Shirts/) });
   });
 });
+
+describe('admin product list photos (db)', () => {
+  it('shows the first photo', async () => {
+    const c = await ctx();
+    const name = `With photo ${uid()}`;
+    const { id } = await createProductCore(c, input(name));
+    await addProductImageCore(c, { productId: id, url: '/media/first.jpg', alt: '' });
+    await addProductImageCore(c, { productId: id, url: '/media/second.jpg', alt: '' });
+    const { rows } = await listAdminProducts({ q: name, page: 1 });
+    expect(rows[0].imageUrl).toBe('/media/first.jpg');
+  });
+});

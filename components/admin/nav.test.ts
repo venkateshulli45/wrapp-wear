@@ -4,8 +4,8 @@ import { ADMIN_NAV, navFor } from './nav';
 const hrefs = (role: Parameters<typeof navFor>[0]) => navFor(role).map((item) => item.href);
 
 describe('navFor', () => {
-  it('shows a catalog manager only the overview for now', () => {
-    expect(hrefs('catalog_manager')).toEqual(['/admin']);
+  it('shows a catalog manager the overview and products', () => {
+    expect(hrefs('catalog_manager')).toEqual(['/admin', '/admin/products']);
   });
 
   it('shows support orders and users but not settings', () => {
@@ -18,7 +18,7 @@ describe('navFor', () => {
 
   it('shows a super admin everything', () => {
     expect(hrefs('super_admin')).toEqual(ADMIN_NAV.map((item) => item.href));
-    expect(ADMIN_NAV).toHaveLength(6);
+    expect(ADMIN_NAV).toHaveLength(7);
   });
 
   it('shows customers nothing', () => {

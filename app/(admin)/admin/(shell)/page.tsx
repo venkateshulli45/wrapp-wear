@@ -28,11 +28,13 @@ export default async function AdminOverviewPage() {
       <>
         <PageHeader title={`Hello, ${firstName}`} description={today} />
         <section className="max-w-xl rounded-lg border bg-card p-6 text-sm">
-          <h2 className="font-medium">Catalog tools are on the way</h2>
+          <h2 className="font-medium">Your catalog</h2>
           <p className="mt-2 text-muted-foreground">
-            Products, sizes, coupons and banners get their own pages in the next part of the build. Until then there’s
-            nothing here for your role.
+            Add products with photos, sizes and stock, then publish them to the store.
           </p>
+          <Link href="/admin/products" className="mt-3 inline-block text-primary hover:underline">
+            Go to Products
+          </Link>
         </section>
       </>
     );

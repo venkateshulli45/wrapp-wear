@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 533" role="img" aria-label="Wrrap Wear sample kurti">
+<rect width="400" height="533" fill="#f1f3f5"/>
+<g transform="translate(0,60)"><path d="M160 55 l-40 20 l-30 55 l30 15 l10 -20 l-20 200 l180 0 l-20 -200 l10 20 l30 -15 l-30 -55 l-40 -20 q-40 30 -80 0 z" fill="#3a7d7c" stroke="#245a59" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200 95 l0 220" stroke="#245a59" stroke-width="2" stroke-dasharray="2 10" opacity="0.6"/></g>
+<text x="200" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#9aa3ad" font-style="italic">Wrrap Wear sample</text>
+</svg>

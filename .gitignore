@@ -58,3 +58,4 @@ next-env.d.ts
 
 # uploaded product photos (pnpm dev / production server)
 /uploads/
+/.next-*/

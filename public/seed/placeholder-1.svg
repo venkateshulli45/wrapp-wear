@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 533" role="img" aria-label="Wrrap Wear sample shirt">
+<rect width="400" height="533" fill="#f1f3f5"/>
+<g transform="translate(0,60)"><path d="M150 60 l-55 25 l-35 60 l35 18 l20 -30 l0 170 l170 0 l0 -170 l20 30 l35 -18 l-35 -60 l-55 -25 q-50 35 -100 0 z" fill="#d9cbb4" stroke="#b8a585" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200 95 l0 220" stroke="#b8a585" stroke-width="2" stroke-dasharray="2 10" opacity="0.6"/></g>
+<text x="200" y="500" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#9aa3ad" font-style="italic">Wrrap Wear sample</text>
+</svg>

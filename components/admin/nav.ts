@@ -1,4 +1,13 @@
-import { History, LayoutDashboard, type LucideIcon, MonitorSmartphone, Package, Settings, Users } from 'lucide-react';
+import {
+  History,
+  LayoutDashboard,
+  type LucideIcon,
+  MonitorSmartphone,
+  Package,
+  Settings,
+  Shirt,
+  Users,
+} from 'lucide-react';
 import { can, type Permission, type Role } from '@/lib/permissions';
 
 export type AdminNavItem = { href: string; label: string; icon: LucideIcon; permission: Permission };
@@ -6,6 +15,7 @@ export type AdminNavItem = { href: string; label: string; icon: LucideIcon; perm
 export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard, permission: 'dashboard:view' },
   { href: '/admin/orders', label: 'Orders', icon: Package, permission: 'orders:view' },
+  { href: '/admin/products', label: 'Products', icon: Shirt, permission: 'catalog:manage' },
   { href: '/admin/users', label: 'Users', icon: Users, permission: 'customers:view' },
   { href: '/admin/sessions', label: 'Sessions', icon: MonitorSmartphone, permission: 'sessions:manage' },
   { href: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings:store' },

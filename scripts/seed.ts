@@ -150,7 +150,7 @@ async function main() {
         .returning();
       await tx
         .insert(s.productImage)
-        .values({ productId: p.id, url: `/images/placeholder-${index + 1}.jpg`, alt: item.name });
+        .values({ productId: p.id, url: `/seed/placeholder-${index + 1}.svg`, alt: item.name });
       for (const size of SIZES) {
         const sku = `WW-${String(index + 1).padStart(3, '0')}-${size}`;
         const [v] = await tx
