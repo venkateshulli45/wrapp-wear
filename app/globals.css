@@ -123,3 +123,50 @@
     @apply bg-background text-foreground;
   }
 }
+
+/*
+ * Admin console theme: harbour-navy sidebar, sea-glass actions, amber for work
+ * that needs someone, coral for destructive actions, on a cool work surface.
+ * Scoped to .admin-theme so the storefront keeps its own look.
+ */
+.admin-theme {
+  --background: #f5f7f9;
+  --foreground: #16202b;
+  --card: #ffffff;
+  --card-foreground: #16202b;
+  --popover: #ffffff;
+  --popover-foreground: #16202b;
+  --primary: #2f7d76;
+  --primary-foreground: #ffffff;
+  --secondary: #e9eef2;
+  --secondary-foreground: #16202b;
+  --muted: #edf1f4;
+  --muted-foreground: #5b6b7a;
+  --accent: #e3f1ef;
+  --accent-foreground: #1d4f4a;
+  --destructive: #c2473a;
+  --border: #dce3e9;
+  --input: #cfd8e0;
+  --ring: #2f7d76;
+  --sidebar: #14304a;
+  --sidebar-foreground: #c9d7e4;
+  --sidebar-primary: #7fd1c7;
+  --sidebar-primary-foreground: #0f2638;
+  --sidebar-accent: #1d4263;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #21405e;
+  --sidebar-ring: #7fd1c7;
+  --warning: #9a6512;
+  --warning-soft: #fcf3e3;
+  --success: #2c7a4b;
+  --success-soft: #e5f4ea;
+  --info: #2b5d8a;
+  --info-soft: #e6eef7;
+  --danger-soft: #fbe9e6;
+  color-scheme: light;
+  font-family: var(--font-admin), ui-sans-serif, system-ui, sans-serif;
+}
+
+.admin-theme table {
+  font-variant-numeric: tabular-nums;
+}
