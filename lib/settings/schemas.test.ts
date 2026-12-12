@@ -35,3 +35,26 @@ describe('parseSetting', () => {
     });
   });
 });
+
+describe('setting bounds', () => {
+  it('rejects session policies outside the allowed ranges', () => {
+    const ok = { customerLifetimeDays: 30, staffLifetimeHours: 12, staffIdleMinutes: 60, maxStaffSessions: 3 };
+    expect(SETTINGS['security.sessions'].schema.safeParse({ ...ok, staffLifetimeHours: 0 }).success).toBe(false);
+    expect(SETTINGS['security.sessions'].schema.safeParse({ ...ok, maxStaffSessions: 11 }).success).toBe(false);
+    expect(SETTINGS['security.sessions'].schema.safeParse({ ...ok, staffIdleMinutes: 4 }).success).toBe(false);
+    expect(SETTINGS['security.sessions'].schema.safeParse(ok).success).toBe(true);
+  });
+
+  it('rejects negative COD limits', () => {
+    expect(SETTINGS['store.cod'].schema.safeParse({ enabled: true, maxOrderPaise: -1, extraFeePaise: 0 }).success).toBe(
+      false,
+    );
+  });
+
+  it('validates GSTIN format when given', () => {
+    const general = SETTINGS['store.general'].schema;
+    const base = { storeName: 'Wrrap Wear', supportEmail: '', supportPhone: '' };
+    expect(general.safeParse({ ...base, gstin: '37ABCDE1234F1Z5' }).success).toBe(true);
+    expect(general.safeParse({ ...base, gstin: '12345' }).success).toBe(false);
+  });
+});
