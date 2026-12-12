@@ -106,6 +106,45 @@ describe('catalog management (db)', () => {
     expect(variants.find((variant) => variant.size === 'M')).toMatchObject({ isActive: true, stockQty: 2 });
   });
 
+  it('keeps sales made while the editor was open', async () => {
+    const c = await ctx();
+    const { id } = await createProductCore(
+      c,
+      input(`Shirt ${uid()}`, { variants: [{ size: 'M', stockQty: 5, isActive: true }] }),
+    );
+    const opened = (await getProductForEdit(id))?.variants.find((variant) => variant.size === 'M');
+    const m = { id: opened?.id, size: 'M', isActive: true, loadedStockQty: 5 };
+    // Three sell while staff are editing.
+    await db
+      .update(productVariant)
+      .set({ stockQty: 2 })
+      .where(eq(productVariant.id, opened?.id as string));
+    const stockNow = async () =>
+      (
+        await db
+          .select()
+          .from(productVariant)
+          .where(eq(productVariant.id, opened?.id as string))
+      )[0].stockQty;
+
+    // Stock untouched in the form: saving other changes leaves live stock alone.
+    await updateProductCore(c, { id, ...input('Shirt, renamed', { variants: [{ ...m, stockQty: 5 }] }) });
+    expect(await stockNow()).toBe(2);
+
+    // Stock edited from a stale number: refused, nothing written.
+    await expect(
+      updateProductCore(c, { id, ...input('Shirt, renamed', { variants: [{ ...m, stockQty: 8 }] }) }),
+    ).rejects.toThrow('Stock for size M changed to 2 while you were editing. Check it and save again.');
+    expect(await stockNow()).toBe(2);
+
+    // Edited from the current number: saved.
+    await updateProductCore(c, {
+      id,
+      ...input('Shirt, renamed', { variants: [{ ...m, loadedStockQty: 2, stockQty: 8 }] }),
+    });
+    expect(await stockNow()).toBe(8);
+  });
+
   it('hides a product and audits it', async () => {
     const c = await ctx();
     const { id } = await createProductCore(c, input(`Hidden ${uid()}`));

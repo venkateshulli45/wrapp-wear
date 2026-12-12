@@ -19,6 +19,8 @@ export type VariantInput = {
   size: string;
   color?: string | null;
   stockQty: number;
+  /** The stock shown when the editor opened; sales since then are kept (see writeVariants). */
+  loadedStockQty?: number;
   priceOverrideRupees?: string;
   isActive: boolean;
 };
@@ -77,6 +79,7 @@ function parseProduct(input: ProductInput) {
       size,
       color: variant.color?.trim() || null,
       stockQty: variant.stockQty,
+      loadedStockQty: variant.loadedStockQty,
       override,
       isActive: variant.isActive,
     };
@@ -132,7 +135,8 @@ async function writeVariants(
   slug: string,
   variants: ReturnType<typeof parseProduct>['variants'],
 ) {
-  const existing = await tx.select().from(productVariant).where(eq(productVariant.productId, productId));
+  // Locked, so a sale can't slip in between the stock check below and the write.
+  const existing = await tx.select().from(productVariant).where(eq(productVariant.productId, productId)).for('update');
   const kept = new Set<string>();
   for (const variant of variants) {
     const match =
@@ -148,7 +152,22 @@ async function writeVariants(
     };
     if (match) {
       kept.add(match.id);
-      await tx.update(productVariant).set(values).where(eq(productVariant.id, match.id));
+      // Orders keep selling while staff edit. Stock left as it was loaded keeps today's number;
+      // stock edited from a number that has since changed is refused rather than undoing sales.
+      const loaded = variant.loadedStockQty;
+      let stockQty = variant.stockQty;
+      if (loaded !== undefined && match.stockQty !== loaded) {
+        if (variant.stockQty !== loaded) {
+          throw new GuardError(
+            `Stock for size ${variant.size} changed to ${match.stockQty} while you were editing. Check it and save again.`,
+          );
+        }
+        stockQty = match.stockQty;
+      }
+      await tx
+        .update(productVariant)
+        .set({ ...values, stockQty })
+        .where(eq(productVariant.id, match.id));
     } else {
       await tx
         .insert(productVariant)

@@ -66,6 +66,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
                 size: variant.size,
                 color: variant.color,
                 stockQty: variant.stockQty,
+                loadedStockQty: variant.stockQty,
                 priceOverrideRupees:
                   variant.priceOverridePaise === null ? '' : paiseToRupeesInput(variant.priceOverridePaise),
                 isActive: variant.isActive,
