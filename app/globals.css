@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* The admin console is light-only, so dark: styles stop at .admin-theme. */
+@custom-variant dark (&:where(.dark *):not(.admin-theme, .admin-theme *));
 
 @theme inline {
   --color-background: var(--background);
@@ -164,6 +165,7 @@
   --info-soft: #e6eef7;
   --danger-soft: #fbe9e6;
   color-scheme: light;
+  color: var(--foreground);
   font-family: var(--font-admin), ui-sans-serif, system-ui, sans-serif;
 }
 

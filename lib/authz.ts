@@ -20,13 +20,9 @@ export type StaffUser = {
   impersonatedBy: string | null;
 };
 
-/** Thrown by authorizeAction(); runAction() turns it into a friendly error result. */
-export class ForbiddenError extends Error {
-  constructor(message = "You don't have permission to do that.") {
-    super(message);
-    this.name = 'ForbiddenError';
-  }
-}
+import { ForbiddenError } from '@/lib/errors';
+
+export { ForbiddenError };
 
 type Resolved = { outcome: StaffAccessOutcome; staff: StaffUser | null };
 
