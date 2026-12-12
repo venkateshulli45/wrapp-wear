@@ -132,3 +132,37 @@ describe('order queries (db)', () => {
     });
   });
 });
+
+describe('shipping with a duplicate AWB (db)', () => {
+  it('never leaves an order shipped without its shipment', async () => {
+    const a = await setup('packed');
+    const b = await setup('packed');
+    const awb = `55${String(Date.now()).slice(-10)}`;
+    const results = await Promise.allSettled([
+      changeOrderStatusCore(a.ctx, {
+        orderId: a.o.id,
+        to: 'shipped',
+        expectedFrom: 'packed',
+        carrier: 'delhivery',
+        awb,
+      }),
+      changeOrderStatusCore(b.ctx, {
+        orderId: b.o.id,
+        to: 'shipped',
+        expectedFrom: 'packed',
+        carrier: 'delhivery',
+        awb,
+      }),
+    ]);
+
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    expect(rejected.reason.message).toMatch(/^That AWB is already on order /);
+    for (const o of [a.o, b.o]) {
+      const status = await statusOf(o.id);
+      const shipments = await db.select().from(shipment).where(eq(shipment.orderId, o.id));
+      expect(status === 'shipped' ? shipments.length : 0).toBe(shipments.length);
+      expect(status === 'shipped').toBe(shipments.length === 1);
+    }
+  });
+});

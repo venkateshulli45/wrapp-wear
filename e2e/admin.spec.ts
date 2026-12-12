@@ -1,5 +1,6 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { E2E_OWNER } from './global-setup';
+import { signIn } from './helpers/admin';
 import { createConfirmedOrder } from './helpers/db';
 
 test.describe.configure({ mode: 'serial' });
@@ -7,14 +8,6 @@ test.describe.configure({ mode: 'serial' });
 const tag = Date.now().toString(36);
 const manager = { email: `e2e-om-${tag}@example.com`, name: `Priya OM ${tag}`, password: 'Packing-Password-42' };
 const cashfreeSecret = `cfsk_e2e_secret_${tag}_1a2b`;
-
-async function signIn(page: Page, email: string, password: string) {
-  await page.goto('/admin/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/admin$/);
-}
 
 async function managerPage(browser: Browser) {
   const context = await browser.newContext();

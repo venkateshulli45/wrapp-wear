@@ -48,6 +48,25 @@ export function sessionsToEvict(existing: { id: string; createdAt: Date }[], max
     .map((session) => session.id);
 }
 
+/**
+ * Ids of sessions to end so that at most `max` remain, always keeping `currentId` and
+ * otherwise the newest. Run only for fully signed-in staff, so a password without the
+ * two-step code can't push anyone's devices out.
+ */
+export function sessionsBeyondLimit(
+  sessions: { id: string; createdAt: Date }[],
+  max: number,
+  currentId: string,
+): string[] {
+  const others = sessions
+    .filter((session) => session.id !== currentId)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return others
+    .slice(Math.max(0, max - 1))
+    .reverse()
+    .map((session) => session.id);
+}
+
 export function isIdleExpired(lastActiveAt: Date, now: Date, idleMinutes: number): boolean {
   return now.getTime() - lastActiveAt.getTime() > idleMinutes * MINUTE;
 }

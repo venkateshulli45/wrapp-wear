@@ -180,7 +180,6 @@ export function ResetTwoFactorButton({ userId, name }: { userId: string; name: s
 }
 
 export function ImpersonateButton({ userId, name }: { userId: string; name: string }) {
-  const router = useRouter();
   return (
     <ConfirmDialog
       trigger={<Button variant="outline">View store as {name.split(' ')[0]}</Button>}
@@ -189,10 +188,8 @@ export function ImpersonateButton({ userId, name }: { userId: string; name: stri
       confirmLabel="View store as customer"
       successMessage={`Viewing the store as ${name}`}
       onConfirm={() => impersonate({ userId })}
-      onDone={() => {
-        router.push('/');
-        router.refresh();
-      }}
+      // A full page load, so the store picks up the customer's session.
+      onDone={() => window.location.assign('/')}
     />
   );
 }

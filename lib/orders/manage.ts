@@ -57,25 +57,52 @@ export async function changeOrderStatusCore(
     }
   }
 
-  await transitionOrder({
-    orderId: input.orderId,
-    to: input.to,
-    expectedFrom: input.expectedFrom,
-    source: 'admin',
-    actor: ctx.actor,
-    note: note ?? (awb ? `AWB ${awb}` : carrier === 'local' && input.to === 'shipped' ? 'Local delivery' : undefined),
-  });
-
-  if (input.to === 'shipped') {
-    await db.insert(shipment).values({
+  try {
+    await transitionOrder({
       orderId: input.orderId,
-      direction: 'forward',
-      carrier,
-      awb,
-      status: 'Manifested',
-      codAmountPaise: current.paymentMethod === 'cod' ? current.totalPaise : 0,
+      to: input.to,
+      expectedFrom: input.expectedFrom,
+      source: 'admin',
+      actor: ctx.actor,
+      note: note ?? (awb ? `AWB ${awb}` : carrier === 'local' && input.to === 'shipped' ? 'Local delivery' : undefined),
+      // The shipment row commits with the status change, so an order is never shipped without one.
+      inTransaction:
+        input.to === 'shipped'
+          ? async (tx) => {
+              await tx.insert(shipment).values({
+                orderId: input.orderId,
+                direction: 'forward',
+                carrier,
+                awb,
+                status: 'Manifested',
+                codAmountPaise: current.paymentMethod === 'cod' ? current.totalPaise : 0,
+              });
+            }
+          : undefined,
     });
+  } catch (error) {
+    if (awb && isUniqueViolation(error, 'shipment_awb_unique')) {
+      const [taken] = await db
+        .select({ orderNumber: order.orderNumber })
+        .from(shipment)
+        .innerJoin(order, eq(order.id, shipment.orderId))
+        .where(eq(shipment.awb, awb));
+      throw new GuardError(`That AWB is already on order ${taken?.orderNumber ?? 'another order'}.`);
+    }
+    throw error;
   }
+}
+
+function isUniqueViolation(error: unknown, constraint: string): boolean {
+  for (
+    let current: unknown = error;
+    current && typeof current === 'object';
+    current = (current as { cause?: unknown }).cause
+  ) {
+    const pg = current as { code?: string; constraint_name?: string; constraint?: string };
+    if (pg.code === '23505' && (pg.constraint_name ?? pg.constraint) === constraint) return true;
+  }
+  return false;
 }
 
 export async function bulkMarkPackedCore(

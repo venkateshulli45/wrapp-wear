@@ -1,13 +1,14 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { type AuditActor, getRequestActor } from '@/lib/audit';
 import { evaluateStaffAccess, type StaffAccessOutcome } from '@/lib/authz-decision';
 import { db } from '@/lib/db';
+import { and, eq, gt, inArray } from 'drizzle-orm';
 import { session as sessionTable } from '@/lib/db/schema';
 import { can, type Permission, type Role } from '@/lib/permissions';
 import { getSession } from '@/lib/session';
+import { sessionsBeyondLimit } from '@/lib/sessions/policy';
 import { getSetting } from '@/lib/settings';
 
 export type StaffUser = {
@@ -46,6 +47,15 @@ const resolveStaff = cache(async (): Promise<Resolved> => {
 
   if (session && (outcome === 'idle' || outcome === 'expired' || outcome === 'banned')) {
     await db.delete(sessionTable).where(eq(sessionTable.id, session.id));
+  }
+  if (session && user && outcome === 'ok') {
+    // Device limit, enforced only after a full sign-in (password and two-step code).
+    const active = await db
+      .select({ id: sessionTable.id, createdAt: sessionTable.createdAt })
+      .from(sessionTable)
+      .where(and(eq(sessionTable.userId, user.id), gt(sessionTable.expiresAt, now)));
+    const extra = sessionsBeyondLimit(active, policy.maxStaffSessions, session.id);
+    if (extra.length > 0) await db.delete(sessionTable).where(inArray(sessionTable.id, extra));
   }
   if (session && touch) {
     await db.update(sessionTable).set({ updatedAt: now }).where(eq(sessionTable.id, session.id));

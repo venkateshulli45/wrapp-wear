@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, eq, sql } from 'drizzle-orm';
 import { type AuditActor, recordAudit } from '@/lib/audit';
-import { db } from '@/lib/db';
+import { db, type Tx } from '@/lib/db';
 import { type OrderEventSource, order, orderItem, orderStatusHistory, productVariant } from '@/lib/db/schema';
 import { canTransition, type OrderStatus, STATUS_LABELS } from './state';
 
@@ -23,6 +23,8 @@ export type TransitionInput = {
   note?: string;
   /** The status the caller saw; a mismatch means someone else changed the order first. */
   expectedFrom?: OrderStatus;
+  /** Extra writes that must commit or roll back together with the status change. */
+  inTransaction?: (tx: Tx) => Promise<void>;
 };
 
 /** Stock is reserved when an order is created, so cancelling before dispatch gives it back. */
@@ -30,7 +32,7 @@ const RESTOCK_ON_CANCEL: readonly OrderStatus[] = ['pending_payment', 'payment_f
 
 /** The only writer of order.status: checks the state machine, records history and audit, runs side effects. */
 export async function transitionOrder(input: TransitionInput): Promise<{ from: OrderStatus; to: OrderStatus }> {
-  const { orderId, to, source, actor, note, expectedFrom } = input;
+  const { orderId, to, source, actor, note, expectedFrom, inTransaction } = input;
 
   return db.transaction(async (tx) => {
     const [current] = await tx.select({ status: order.status }).from(order).where(eq(order.id, orderId)).for('update');
@@ -83,6 +85,8 @@ export async function transitionOrder(input: TransitionInput): Promise<{ from: O
           .where(eq(productVariant.id, item.variantId));
       }
     }
+
+    if (inTransaction) await inTransaction(tx);
 
     if (source === 'admin') {
       await recordAudit(tx, {

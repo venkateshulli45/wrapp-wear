@@ -13,7 +13,7 @@ export function sql() {
 }
 
 /** A confirmed COD order with one item, ready to be packed. Returns its id and number. */
-export async function createConfirmedOrder(): Promise<{ id: string; orderNumber: string }> {
+export async function createConfirmedOrder(): Promise<{ id: string; orderNumber: string; customerId: string }> {
   const db = sql();
   try {
     const tag = randomUUID().slice(0, 8);
@@ -40,7 +40,7 @@ export async function createConfirmedOrder(): Promise<{ id: string; orderNumber:
                                ${db.json(address)}, 'E2E Customer', '+917000000000', 'Visakhapatnam', 'A') RETURNING id`;
     await db`INSERT INTO order_item (order_id, variant_id, product_name, size, sku, unit_price_paise, quantity, line_total_paise)
              VALUES (${order.id}, ${variant.id}, 'E2E Linen Shirt', 'M', ${`E2E-${tag}-M`}, 99900, 1, 99900)`;
-    return { id: order.id, orderNumber };
+    return { id: order.id, orderNumber, customerId };
   } finally {
     await db.end({ timeout: 5 });
   }

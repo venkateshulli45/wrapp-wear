@@ -16,6 +16,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   // `pnpm dev` compiles routes on first visit, which can take several seconds.
+  timeout: process.env.CI ? 30_000 : 60_000,
   expect: { timeout: 15_000 },
   use: {
     baseURL,

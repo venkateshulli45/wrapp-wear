@@ -9,21 +9,15 @@ import { defaultStatements } from 'better-auth/plugins/admin/access';
  */
 export const ac = createAccessControl(defaultStatements);
 
-const fullUserAdmin = ac.newRole({
-  user: ['create', 'list', 'set-role', 'ban', 'impersonate', 'delete', 'set-password', 'set-email', 'get', 'update'],
-  session: ['list', 'revoke', 'delete'],
-});
-
-const userAdminWithoutImpersonation = ac.newRole({
-  user: ['create', 'list', 'set-role', 'ban', 'delete', 'set-password', 'set-email', 'get', 'update'],
-  session: ['list', 'revoke', 'delete'],
-});
+// Only what the app calls in-process: impersonation (Super Admin). Everything else in the
+// admin plugin is disabled over HTTP (see DISABLED_AUTH_PATHS in lib/auth.ts).
+const impersonator = ac.newRole({ user: ['impersonate'], session: [] });
 
 const none = ac.newRole({ user: [], session: [] });
 
 export const roles = {
-  super_admin: fullUserAdmin,
-  admin: userAdminWithoutImpersonation,
+  super_admin: impersonator,
+  admin: none,
   order_manager: none,
   catalog_manager: none,
   support: none,

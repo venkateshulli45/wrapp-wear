@@ -1,12 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { admin, useSession } from '@/lib/auth-client';
 
 /** Shown across the store while a Super Admin is viewing it as a customer. */
 export function ImpersonationBanner() {
-  const router = useRouter();
   const { data } = useSession();
   const [pending, setPending] = useState(false);
   const impersonatedBy = (data?.session as { impersonatedBy?: string | null } | undefined)?.impersonatedBy;
@@ -25,8 +23,7 @@ export function ImpersonationBanner() {
         onClick={async () => {
           setPending(true);
           await admin.stopImpersonating();
-          router.push('/admin/users');
-          router.refresh();
+          window.location.assign('/admin/users');
         }}
       >
         Back to admin
