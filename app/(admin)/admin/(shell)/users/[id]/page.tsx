@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { OrderStatusBadge } from '@/components/admin/order-status-badge';
 import { PageHeader } from '@/components/admin/page-header';
+import { SignOutEverywhereButton } from '@/components/admin/sessions/session-controls';
+import { SessionsTable } from '@/components/admin/sessions/sessions-table';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AccountStatus, RoleBadge } from '@/components/admin/users/role-badge';
 import {
@@ -17,6 +19,7 @@ import { requirePermission } from '@/lib/authz';
 import { formatDateTime, formatINR } from '@/lib/format';
 import { assignableRoles, can, canManageRole, isRole, isStaff, type Role } from '@/lib/permissions';
 import { timeAgo } from '@/lib/relative-time';
+import { listActiveSessions } from '@/lib/sessions/queries';
 import { getUserDetail } from '@/lib/users/queries';
 
 export const metadata: Metadata = { title: 'User' };
@@ -50,6 +53,10 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   const manageable = canManageRole(viewer.role, targetRole);
   const canBan = can(viewer.role, 'customers:manage') && manageable && !isSelf;
   const canChangeRole = can(viewer.role, 'staff:manage') && manageable;
+  const canEndSessions = isSelf || (can(viewer.role, 'sessions:manage') && manageable);
+  const sessions = canEndSessions
+    ? await listActiveSessions({ scope: 'all', page: 1, currentSessionId: viewer.sessionId, userId: target.id })
+    : null;
 
   return (
     <>
@@ -122,6 +129,28 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                   ))}
                 </ul>
               )}
+            </section>
+          ) : null}
+
+          {sessions ? (
+            <section className="grid gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-medium">Signed-in devices</h2>
+                {sessions.total > 0 ? (
+                  <SignOutEverywhereButton userId={target.id} name={target.name} isSelf={isSelf} />
+                ) : null}
+              </div>
+              <SessionsTable
+                rows={sessions.rows}
+                total={sessions.total}
+                page={1}
+                pageSize={Math.max(sessions.total, 1)}
+                basePath={`/admin/users/${target.id}`}
+                searchParams={{}}
+                showUser={false}
+                canRevoke={() => true}
+                emptyText="Not signed in anywhere."
+              />
             </section>
           ) : null}
 
