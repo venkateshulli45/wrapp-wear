@@ -12,7 +12,7 @@ export function SignOutButton() {
       variant="outline"
       onClick={async () => {
         await signOut();
-        router.push('/login');
+        router.push('/');
         router.refresh();
       }}
     >

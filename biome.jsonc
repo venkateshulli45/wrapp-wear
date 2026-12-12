@@ -8,6 +8,7 @@
       "!**/drizzle",
       "!**/node_modules",
       "!**/.next",
+      "!**/.next-*",
       "!**/public",
       "!**/.vercel",
       "!**/db-scripts",

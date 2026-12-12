@@ -3,8 +3,9 @@ import { getSessionCookie } from 'better-auth/cookies';
 // biome-ignore lint/style/noRestrictedImports: Next.js proxy API
 import { type NextRequest, NextResponse } from 'next/server';
 
-const AUTH_ROUTES = ['/login', '/sign-up'];
-const PROTECTED_ROUTES = ['/dashboard', '/account', '/admin'];
+// Signed-in visitors on /login and /sign-up are sent on by those pages themselves (checking the
+// session), so a stale cookie can't cause a redirect loop here.
+const PROTECTED_ROUTES = ['/dashboard', '/account', '/checkout', '/wishlist', '/admin'];
 /** Admin pages that must open without a session (they check the session themselves). */
 const PUBLIC_ADMIN_ROUTES = ['/admin/login', '/admin/two-factor', '/admin/invite', '/admin/forbidden'];
 
@@ -27,13 +28,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (matches(pathname, AUTH_ROUTES) && hasSession) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/account/:path*', '/admin/:path*', '/login', '/sign-up'],
+  matcher: ['/dashboard/:path*', '/account/:path*', '/checkout/:path*', '/wishlist/:path*', '/admin/:path*'],
 };
