@@ -54,6 +54,29 @@ To add a table or column:
 
 Rules: numeric `NNN_description.sql` names, one logical change per file, and never edit a file that has already run. Add a new one instead (edited files are rejected by checksum).
 
+## Admin
+
+The admin lives at `/admin` (sign in at `/admin/login`). Design, roles and the database are described in
+[docs/superpowers/specs/2026-12-12-wrrap-wear-design.md](docs/superpowers/specs/2026-12-12-wrrap-wear-design.md).
+
+```bash
+pnpm admin:create --email you@example.com --name "Your Name"   # first Super Admin (asks for a password)
+pnpm admin:create --email you@example.com --promote            # make an existing account a Super Admin
+pnpm db:seed                                                   # demo products, customers, staff and orders (dev only)
+```
+
+Seeded staff sign in as `<role>@seed.wrrapwear.test` (for example `order.manager@seed.wrrapwear.test`) with the
+dev-only password printed by `pnpm db:seed`.
+
+- **Roles** are fixed in `lib/permissions.ts` (Super Admin, Admin, Order Manager, Catalog Manager, Support,
+  Customer). Every admin page, server action and route checks them on the server via `lib/authz.ts`.
+- **Staff join by invite** from Users. Two-step verification (authenticator app) can be required for all staff under
+  Settings, Security.
+- **External app keys** (Cashfree, Delhivery) are entered under Settings, External apps and stored encrypted with
+  `INTEGRATION_ENCRYPTION_KEY`. If that key changes, stored keys can't be read: the page says so and the app is treated
+  as off until someone re-enters them.
+- **Every change** made in the admin is recorded in the audit log, with secrets redacted.
+
 ## Scripts
 
 | Script | What it does |
@@ -69,6 +92,9 @@ Rules: numeric `NNN_description.sql` names, one logical change per file, and nev
 | `pnpm test` / `pnpm test:watch` | Vitest unit tests (`**/*.test.ts`) |
 | `pnpm test:e2e` | Playwright tests in `e2e/` (needs `pnpm db:up` + `.env.local`) |
 | `pnpm check` | Biome check + type-check + unit tests |
+| `pnpm test:db` | Database tests (`**/*.db.test.ts`) against a separate `<db>_test` database |
+| `pnpm admin:create` | Create or promote a Super Admin |
+| `pnpm db:seed` | Load demo data (refuses in production) |
 | `pnpm db:generate` | Draft SQL from the Drizzle schema into `./drizzle/` |
 | `pnpm db:studio` | Open Drizzle Studio |
 
