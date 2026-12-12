@@ -24,6 +24,8 @@ export const envSchema = z.object({
       'must be 32 random bytes in base64 (openssl rand -base64 32)',
     ),
   CRON_SECRET: z.string({ error: 'is required' }).min(32, 'must be at least 32 characters (openssl rand -hex 32)'),
+  // Where product photos are stored (defaults to ./uploads). Keep it outside the deployed build.
+  UPLOAD_DIR: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

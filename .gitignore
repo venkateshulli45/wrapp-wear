@@ -55,3 +55,6 @@ next-env.d.ts
 
 # superpowers plan workspaces
 /.superpowers/
+
+# uploaded product photos (pnpm dev / production server)
+/uploads/
