@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { AUDIT_ACTION_LABELS } from '@/components/admin/audit-labels';
 import { OrderStatusBadge } from '@/components/admin/order-status-badge';
 import { PageHeader } from '@/components/admin/page-header';
 import { SignOutEverywhereButton } from '@/components/admin/sessions/session-controls';
@@ -23,21 +24,6 @@ import { listActiveSessions } from '@/lib/sessions/queries';
 import { getUserDetail } from '@/lib/users/queries';
 
 export const metadata: Metadata = { title: 'User' };
-
-const ACTION_LABELS: Record<string, string> = {
-  'user.role_changed': 'Role changed',
-  'user.banned': 'Banned',
-  'user.unbanned': 'Unbanned',
-  'user.2fa_reset': 'Two-step verification reset',
-  'user.impersonated': 'Store viewed as this customer',
-  'staff.removed': 'Removed from staff',
-  'staff.invite_accepted': 'Joined the team',
-  'staff.invited': 'Invited a staff member',
-  'order.status_changed': 'Changed an order’s status',
-  'setting.updated': 'Changed a setting',
-  'integration.updated': 'Changed an external app',
-  'session.revoked': 'Signed out a session',
-};
 
 export default async function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await requirePermission('customers:view');
@@ -162,7 +148,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
               <ul className="divide-y text-sm">
                 {detail.activity.map((entry) => (
                   <li key={entry.id} className="flex flex-wrap gap-x-3 px-5 py-2.5">
-                    <span className="font-medium">{ACTION_LABELS[entry.action] ?? entry.action}</span>
+                    <span className="font-medium">{AUDIT_ACTION_LABELS[entry.action] ?? entry.action}</span>
                     <span className="text-muted-foreground">
                       {entry.actorUserId === target.id ? 'by them' : `by ${entry.actorName ?? 'the system'}`}
                     </span>
