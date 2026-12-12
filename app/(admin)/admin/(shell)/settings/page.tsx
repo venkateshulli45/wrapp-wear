@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/page-header';
+import { IntegrationsList } from '@/components/admin/settings/integrations-list';
 import { RolesMatrix } from '@/components/admin/settings/roles-matrix';
 import { SecuritySettingsForm } from '@/components/admin/settings/security-form';
 import { StoreSettingsForm } from '@/components/admin/settings/store-form';
@@ -50,7 +51,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </nav>
       {tab === 'store' ? <StoreTab /> : null}
       {tab === 'security' ? <SecurityTab has2fa={staff.twoFactorEnabled} /> : null}
-      {tab === 'integrations' ? <IntegrationsTab /> : null}
+      {tab === 'integrations' ? <IntegrationsList /> : null}
       {tab === 'roles' ? <RolesMatrix /> : null}
     </>
   );
@@ -96,8 +97,4 @@ async function SecurityTab({ has2fa }: { has2fa: boolean }) {
       }}
     />
   );
-}
-
-function IntegrationsTab() {
-  return <p className="text-muted-foreground text-sm">External apps are set up in the next step.</p>;
 }
