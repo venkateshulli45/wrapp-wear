@@ -11,6 +11,17 @@ import { GuardError } from '@/lib/users/guards';
 
 export type CashfreeOrderStatus = 'PAID' | 'ACTIVE' | 'EXPIRED' | 'TERMINATED' | 'UNKNOWN';
 
+const MINUTE = 60_000;
+
+/**
+ * When a payment session stops taking money: when unpaid orders are released (30 minutes after
+ * placing), but never sooner than 16 minutes from now, as Cashfree needs at least 15. A payment
+ * in that overlap is still recorded and flagged for a refund.
+ */
+export function paymentExpiry(placedAt: Date, now: Date = new Date()): Date {
+  return new Date(Math.max(placedAt.getTime() + 30 * MINUTE, now.getTime() + 16 * MINUTE));
+}
+
 export async function createCashfreeOrder(
   creds: Credentials,
   input: {
@@ -19,6 +30,8 @@ export async function createCashfreeOrder(
     customer: { id: string; name: string; phone: string };
     returnUrl: string;
     notifyUrl: string;
+    /** After this Cashfree refuses payment (see paymentExpiry). */
+    expiresAt: Date;
   },
   fetchImpl: FetchLike = fetch,
 ): Promise<{ paymentSessionId: string }> {
@@ -31,6 +44,7 @@ export async function createCashfreeOrder(
         order_id: input.providerOrderId,
         order_amount: Math.round(input.amountPaise) / 100,
         order_currency: 'INR',
+        order_expiry_time: input.expiresAt.toISOString(),
         customer_details: {
           customer_id: input.customer.id,
           customer_name: input.customer.name,

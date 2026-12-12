@@ -7,7 +7,7 @@ import { formatINR } from '@/lib/format';
 import { getIntegrationCredentials } from '@/lib/integrations/config';
 import { OrderTransitionError, transitionOrder } from '@/lib/orders/transition';
 import { GuardError } from '@/lib/users/guards';
-import { createCashfreeOrder } from './cashfree-pg';
+import { createCashfreeOrder, paymentExpiry } from './cashfree-pg';
 
 /**
  * Each attempt to pay gets its own Cashfree order id, "<order number>-<attempt>", stored on
@@ -63,6 +63,7 @@ export async function startOnlinePaymentCore(
     customer: { id: customer.id, name: found.customerName, phone: found.customerPhone },
     returnUrl: `${base}/checkout/return?order=${encodeURIComponent(found.orderNumber)}`,
     notifyUrl: `${base}/api/webhooks/cashfree`,
+    expiresAt: paymentExpiry(found.placedAt),
   });
   await db
     .update(payment)
@@ -84,20 +85,21 @@ export async function latestProviderOrderId(orderId: string): Promise<string | n
 
 /**
  * Cashfree says this attempt was paid. Safe to call any number of times (return page and
- * webhook both call it): the order is confirmed once. A payment for an order that was
- * already cancelled is recorded and flagged for a refund.
+ * webhook both call it): the order is confirmed once. A payment staff must act on is recorded
+ * with a note on the order: paid after cancellation or paid twice (refund it), or paid after
+ * switching to cash on delivery (the order becomes prepaid again, so no cash is collected).
  */
 export async function confirmPaidOrderCore(
   providerOrderId: string,
   info: { providerPaymentId?: string; method?: string; via: 'return' | 'webhook' },
-): Promise<{ outcome: 'confirmed' | 'already' | 'late' | 'unknown' }> {
+): Promise<{ outcome: 'confirmed' | 'already' | 'late' | 'duplicate' | 'unknown' }> {
   const [attempt] = await db
     .select({
       paymentId: payment.id,
       orderId: payment.orderId,
       status: order.status,
       paymentStatus: order.paymentStatus,
-      totalPaise: order.totalPaise,
+      amountPaise: payment.amountPaise,
     })
     .from(payment)
     .innerJoin(order, eq(order.id, payment.orderId))
@@ -135,26 +137,56 @@ export async function confirmPaidOrderCore(
     }
   }
 
-  const [now] = await db
-    .select({ status: order.status, paymentStatus: order.paymentStatus })
-    .from(order)
-    .where(eq(order.id, attempt.orderId));
-  if (now?.paymentStatus === 'paid') return { outcome: 'already' };
-  if (now?.status === 'cancelled') {
-    await db.transaction(async (tx) => {
-      await markPaid(tx);
-      const note = `Paid online after the order was cancelled. Refund ${formatINR(attempt.totalPaise)} (Cashfree ${providerOrderId}).`;
-      await tx
+  // Not the attempt that confirmed the order: decide under the order's lock, once per attempt.
+  return db.transaction(async (tx) => {
+    const [now] = await tx
+      .select({
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        paymentMethod: order.paymentMethod,
+        subtotalPaise: order.subtotalPaise,
+      })
+      .from(order)
+      .where(eq(order.id, attempt.orderId))
+      .for('update');
+    const [row] = await tx.select({ status: payment.status }).from(payment).where(eq(payment.id, attempt.paymentId));
+    if (!now || row?.status === 'success') return { outcome: 'already' as const };
+
+    const paid = `${formatINR(attempt.amountPaise)} (Cashfree ${providerOrderId})`;
+    const addNote = (note: string) =>
+      tx
         .update(order)
         .set({
           internalNotes: sql`CASE WHEN ${order.internalNotes} = '' THEN ${note} ELSE ${order.internalNotes} || E'\n' || ${note} END`,
         })
         .where(eq(order.id, attempt.orderId));
-    });
-    return { outcome: 'late' };
-  }
-  await db.transaction(markPaid);
-  return { outcome: 'already' };
+
+    if (now.status === 'cancelled') {
+      await markPaid(tx);
+      await addNote(`Paid online after the order was cancelled. Refund ${paid}.`);
+      return { outcome: 'late' as const };
+    }
+    if (now.paymentStatus === 'paid') {
+      await markPaid(tx);
+      await addNote(`Paid twice. Refund ${paid}.`);
+      return { outcome: 'duplicate' as const };
+    }
+    await markPaid(tx);
+    if (now.paymentMethod === 'cod') {
+      // Switched to cash on delivery while this payment was still going through.
+      await tx
+        .update(order)
+        .set({
+          paymentMethod: 'prepaid',
+          codFeePaise: 0,
+          totalPaise: attempt.amountPaise,
+          discountPaise: Math.max(0, now.subtotalPaise - attempt.amountPaise),
+        })
+        .where(eq(order.id, attempt.orderId));
+      await addNote(`Paid online after switching to cash on delivery. Don’t collect cash. Paid ${paid}.`);
+    }
+    return { outcome: 'already' as const };
+  });
 }
 
 export async function markPaymentFailed(

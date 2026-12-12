@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { createCashfreeOrder, fetchCashfreeOrderStatus, verifyCashfreeSignature } from './cashfree-pg';
+import { createCashfreeOrder, fetchCashfreeOrderStatus, paymentExpiry, verifyCashfreeSignature } from './cashfree-pg';
 
 const creds = {
   mode: 'sandbox' as const,
@@ -33,6 +33,20 @@ describe('verifyCashfreeSignature', () => {
   });
 });
 
+describe('paymentExpiry', () => {
+  const placedAt = new Date('2026-12-12T10:00:00.000Z');
+  it('ends the payment window when unpaid orders are released, 30 minutes after placing', () => {
+    expect(paymentExpiry(placedAt, new Date('2026-12-12T10:02:00.000Z')).toISOString()).toBe(
+      '2026-12-12T10:30:00.000Z',
+    );
+  });
+  it('still leaves 16 minutes (Cashfree’s minimum is 15) for a late retry', () => {
+    expect(paymentExpiry(placedAt, new Date('2026-12-12T10:25:00.000Z')).toISOString()).toBe(
+      '2026-12-12T10:41:00.000Z',
+    );
+  });
+});
+
 describe('createCashfreeOrder', () => {
   it('sends the order in rupees with a 10-digit phone and returns the session id', async () => {
     const fetchImpl = json(200, { payment_session_id: 'session_abc', order_status: 'ACTIVE' });
@@ -44,6 +58,7 @@ describe('createCashfreeOrder', () => {
         customer: { id: 'user-1', name: 'Ravi Teja', phone: '+919848011111' },
         returnUrl: 'http://localhost:3100/checkout/return?order=WW-2026-000123',
         notifyUrl: 'http://localhost:3100/api/webhooks/cashfree',
+        expiresAt: new Date('2026-12-12T10:30:00.000Z'),
       },
       fetchImpl,
     );
@@ -55,6 +70,7 @@ describe('createCashfreeOrder', () => {
       order_id: 'WW-2026-000123-1',
       order_amount: 1425.5,
       order_currency: 'INR',
+      order_expiry_time: '2026-12-12T10:30:00.000Z',
       customer_details: { customer_id: 'user-1', customer_name: 'Ravi Teja', customer_phone: '9848011111' },
       order_meta: {
         return_url: 'http://localhost:3100/checkout/return?order=WW-2026-000123',
@@ -74,6 +90,7 @@ describe('createCashfreeOrder', () => {
           customer: { id: 'u', name: 'n', phone: '+919848011111' },
           returnUrl: 'r',
           notifyUrl: 'n',
+          expiresAt: new Date(),
         },
         json(401, { message: 'authentication failed' }),
       ),

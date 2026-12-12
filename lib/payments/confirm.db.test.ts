@@ -51,6 +51,54 @@ describe('confirmPaidOrderCore (db)', () => {
     expect(row.internalNotes).toMatch(/Paid online after the order was cancelled\. Refund ₹/);
   });
 
+  it('records a second paid attempt on a paid order and flags it for a refund', async () => {
+    const { o, providerOrderId } = await unpaidOrder();
+    const second = await recordPaymentAttempt(o.id, o.totalPaise, 'session_2');
+    await confirmPaidOrderCore(providerOrderId, { providerPaymentId: 'cf_pay_1', via: 'return' });
+
+    await expect(confirmPaidOrderCore(second, { providerPaymentId: 'cf_pay_2', via: 'webhook' })).resolves.toEqual({
+      outcome: 'duplicate',
+    });
+    await expect(confirmPaidOrderCore(second, { providerPaymentId: 'cf_pay_2', via: 'return' })).resolves.toEqual({
+      outcome: 'already',
+    });
+
+    const payments = await db.select().from(payment).where(eq(payment.orderId, o.id));
+    expect(payments.map((p) => p.status)).toEqual(['success', 'success']);
+    const [row] = await db.select().from(order).where(eq(order.id, o.id));
+    expect(row.internalNotes.match(/Paid twice\. Refund ₹[\d,.]+ \(Cashfree [^)]+-2\)/g)).toHaveLength(1);
+    const history = await db.select().from(orderStatusHistory).where(eq(orderStatusHistory.orderId, o.id));
+    expect(history.filter((h) => h.toStatus === 'confirmed')).toHaveLength(1);
+  });
+
+  it('makes the order prepaid again when the payment lands after switching to cash on delivery', async () => {
+    const { o, providerOrderId } = await unpaidOrder();
+    // The state switchToCodCore leaves: confirmed, COD pricing.
+    await db
+      .update(order)
+      .set({
+        status: 'confirmed',
+        paymentMethod: 'cod',
+        paymentStatus: 'cod_pending',
+        discountPaise: 0,
+        codFeePaise: 3500,
+        totalPaise: o.subtotalPaise + 3500,
+      })
+      .where(eq(order.id, o.id));
+
+    await confirmPaidOrderCore(providerOrderId, { providerPaymentId: 'cf_pay_1', via: 'webhook' });
+
+    const [row] = await db.select().from(order).where(eq(order.id, o.id));
+    expect(row).toMatchObject({
+      paymentMethod: 'prepaid',
+      paymentStatus: 'paid',
+      codFeePaise: 0,
+      totalPaise: o.totalPaise,
+    });
+    expect(row.discountPaise).toBe(o.subtotalPaise - o.totalPaise);
+    expect(row.internalNotes).toMatch(/Paid online after switching to cash on delivery\. Don’t collect cash\./);
+  });
+
   it('numbers retries and ignores unknown Cashfree orders', async () => {
     const { o } = await unpaidOrder();
     expect(await recordPaymentAttempt(o.id, o.totalPaise, 'session_2')).toBe(`${o.orderNumber}-2`);
