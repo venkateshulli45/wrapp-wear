@@ -53,4 +53,19 @@ describe('customer orders (db)', () => {
     expect(await trackOrder(o.orderNumber, '9000000000')).toBeNull();
     expect(await trackOrder('WW-0000-000000', digits)).toBeNull();
   });
+
+  it('shows only progress on public Track Order, never the name, address or items', async () => {
+    const { o, phone } = await placed('in_transit');
+    const tracked = await trackOrder(o.orderNumber, phone);
+    expect(tracked).toEqual({
+      orderNumber: o.orderNumber,
+      status: 'in_transit',
+      placedAt: expect.any(Date),
+      cancelReason: null,
+      district: expect.any(String),
+      itemCount: 1,
+      history: expect.any(Array),
+      shipment: null,
+    });
+  });
 });

@@ -67,6 +67,7 @@ async function loadOrderView(where: ReturnType<typeof and>) {
     deliveredAt: found.deliveredAt,
     cancelReason: found.cancelReason,
     shippingAddress: found.shippingAddress,
+    district: found.district,
     items: items.map((item) => ({
       id: item.id,
       productName: item.productName,
@@ -87,15 +88,32 @@ export async function getCustomerOrder(userId: string, orderNumber: string) {
   return loadOrderView(and(eq(order.orderNumber, orderNumber), eq(order.userId, userId)));
 }
 
-/** Track Order without signing in: the order number plus the mobile number it was placed with. */
+/**
+ * Track Order without signing in: the order number plus the mobile number it was placed with.
+ * Order numbers run in sequence, so this shows progress only, never the shopper's name, address,
+ * items or amounts; those are on My orders after signing in.
+ */
 export async function trackOrder(orderNumber: string, mobile: string) {
   const phone = normalizeIndianMobile(mobile);
   if (!phone || !orderNumber.trim()) return null;
   // Order numbers are matched without caring about letter case (people type "ww-2026-…").
-  return loadOrderView(
+  const full = await loadOrderView(
     and(sql`upper(${order.orderNumber}) = ${orderNumber.trim().toUpperCase()}`, eq(order.customerPhone, phone)),
   );
+  if (!full) return null;
+  return {
+    orderNumber: full.orderNumber,
+    status: full.status,
+    placedAt: full.placedAt,
+    cancelReason: full.cancelReason,
+    district: full.district,
+    itemCount: full.items.reduce((sum, item) => sum + item.quantity, 0),
+    history: full.history,
+    shipment: full.shipment,
+  };
 }
+
+export type TrackedOrder = NonNullable<Awaited<ReturnType<typeof trackOrder>>>;
 
 const CANCELLABLE = ['pending_payment', 'confirmed'] as const;
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { OrderView } from '@/components/store/order-view';
+import { TrackedOrderView } from '@/components/store/order-view';
 import { trackOrder } from '@/lib/customers/orders';
 
 export const metadata: Metadata = { title: 'Track your order' };
@@ -51,7 +51,7 @@ export default async function TrackPage({
           We couldn’t find an order with that number and mobile. Check both and try again.
         </p>
       ) : null}
-      {found ? <OrderView order={found} /> : null}
+      {found ? <TrackedOrderView order={found} /> : null}
     </main>
   );
 }
