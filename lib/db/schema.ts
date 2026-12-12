@@ -3,3 +3,4 @@
  * Keep each file in sync with the SQL that creates its tables.
  */
 export * from './schema/auth';
+export * from './schema/admin';

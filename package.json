@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
-    "db:local": "tsx scripts/db-local.ts"
+    "db:local": "tsx scripts/db-local.ts",
+    "test:db": "vitest run --config vitest.db.config.mts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,jsonc}": [

@@ -22,7 +22,8 @@ function checksum(sql: string) {
 }
 
 async function assertBaseConditions() {
-  const connectionString = process.env.DATABASE_URL;
+  // MIGRATE_DATABASE_URL lets the DB test setup migrate a separate test database.
+  const connectionString = process.env.MIGRATE_DATABASE_URL ?? process.env.DATABASE_URL;
 
   if (!connectionString?.trim()) {
     throw new Error('DATABASE_URL is missing. Copy .env.example → .env.local and set your Postgres URL.');

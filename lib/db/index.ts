@@ -39,3 +39,8 @@ export const db = new Proxy({} as Database, {
     return typeof value === 'function' ? value.bind(instance) : value;
   },
 });
+
+/** A transaction handle from `db.transaction(async (tx) => …)`. */
+export type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
+/** Either the shared client or a transaction, for helpers that run in both. */
+export type DbOrTx = Database | Tx;

@@ -7,10 +7,11 @@ import { ac, roles } from '@/lib/auth-access';
 import { db } from '@/lib/db';
 import * as schema from '@/lib/db/schema';
 import { isStaff } from '@/lib/permissions';
+import { getSetting } from '@/lib/settings';
 import { DEFAULT_SESSION_POLICY, type SessionPolicy, sessionExpiresAt, sessionsToEvict } from '@/lib/sessions/policy';
 
 async function loadSessionPolicy(): Promise<SessionPolicy> {
-  return DEFAULT_SESSION_POLICY;
+  return getSetting('security.sessions');
 }
 
 export const auth = betterAuth({
