@@ -1,11 +1,16 @@
 import { Banknote, RotateCcw, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { ProductCard, ProductGrid } from '@/components/store/product-card';
+import { WishlistButton } from '@/components/store/wishlist-button';
+import { getCustomer } from '@/lib/customer-auth';
+import { wishlistProductIds } from '@/lib/wishlist/core';
 import { listStoreCategories, listStoreProducts, type StoreCard } from '@/lib/catalog/store-queries';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
+  const customer = await getCustomer();
+  const saved = new Set(customer ? await wishlistProductIds(customer.id) : []);
   const [newArrivals, bestSellers, categories] = await Promise.all([
     listStoreProducts({ flag: 'new', page: 1, limit: 10 }),
     listStoreProducts({ flag: 'best', page: 1, limit: 10 }),
@@ -64,8 +69,21 @@ export default async function HomePage() {
         </li>
       </ul>
 
-      <Shelf title="New arrivals" href="/products?flag=new" products={newArrivals.rows} priority />
-      <Shelf title="Best sellers" href="/products?flag=best" products={bestSellers.rows} />
+      <Shelf
+        title="New arrivals"
+        href="/products?flag=new"
+        products={newArrivals.rows}
+        saved={saved}
+        signedIn={Boolean(customer)}
+        priority
+      />
+      <Shelf
+        title="Best sellers"
+        href="/products?flag=best"
+        products={bestSellers.rows}
+        saved={saved}
+        signedIn={Boolean(customer)}
+      />
       {newArrivals.rows.length === 0 && bestSellers.rows.length === 0 ? (
         <p className="mx-auto max-w-7xl px-4 py-16 text-center text-muted-foreground">
           New styles are on their way. Check back soon.
@@ -79,11 +97,15 @@ function Shelf({
   title,
   href,
   products,
+  saved,
+  signedIn,
   priority,
 }: {
   title: string;
   href: string;
   products: StoreCard[];
+  saved: Set<string>;
+  signedIn: boolean;
   priority?: boolean;
 }) {
   if (products.length === 0) return null;
@@ -97,7 +119,12 @@ function Shelf({
       </div>
       <ProductGrid>
         {products.map((product, index) => (
-          <ProductCard key={product.id} product={product} priority={priority && index < 2} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            priority={priority && index < 2}
+            action={<WishlistButton productId={product.id} initialSaved={saved.has(product.id)} signedIn={signedIn} />}
+          />
         ))}
       </ProductGrid>
     </section>

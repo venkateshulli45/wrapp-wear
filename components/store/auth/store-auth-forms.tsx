@@ -1,13 +1,14 @@
 'use client';
 
+import { mergeGuestCartAfterSignIn } from '@/components/store/cart/cart-provider';
 import { SignInForm } from './sign-in-form';
 import { SignUpForm } from './sign-up-form';
 
-// Task 7 adds the guest-cart merge here (afterSignIn), shared by both forms.
+/** Both forms move a guest's browser cart into the account straight after signing in. */
 export function StoreSignInForm() {
-  return <SignInForm />;
+  return <SignInForm afterSignIn={mergeGuestCartAfterSignIn} />;
 }
 
 export function StoreSignUpForm() {
-  return <SignUpForm />;
+  return <SignUpForm afterSignIn={mergeGuestCartAfterSignIn} />;
 }

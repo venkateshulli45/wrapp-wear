@@ -5,6 +5,9 @@ import { ProductGallery } from '@/components/store/product-gallery';
 import { ProductPurchase } from '@/components/store/product-purchase';
 import { ShareButtons } from '@/components/store/share-buttons';
 import { SizeChartDialog } from '@/components/store/size-chart-dialog';
+import { WishlistButton } from '@/components/store/wishlist-button';
+import { getCustomer } from '@/lib/customer-auth';
+import { wishlistProductIds } from '@/lib/wishlist/core';
 import { getStoreProduct } from '@/lib/catalog/store-queries';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,6 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const product = await getStoreProduct((await params).slug);
   if (!product) notFound();
+  const customer = await getCustomer();
+  const saved = customer ? (await wishlistProductIds(customer.id)).includes(product.id) : false;
 
   return (
     <main className="mx-auto max-w-7xl px-4 pt-4 pb-28 md:pb-10">
@@ -47,7 +52,10 @@ export default async function ProductPage({ params }: Props) {
             basePricePaise={product.pricePaise}
             sizeChart={product.sizeChart ? <SizeChartDialog chart={product.sizeChart} /> : null}
           />
-          <ShareButtons name={product.name} path={`/p/${product.slug}`} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <WishlistButton productId={product.id} initialSaved={saved} signedIn={Boolean(customer)} variant="button" />
+            <ShareButtons name={product.name} path={`/p/${product.slug}`} />
+          </div>
           <dl className="grid gap-4 border-t pt-5 text-sm">
             {product.description ? <Detail title="About this product">{product.description}</Detail> : null}
             {product.fabricDetails ? <Detail title="Fabric">{product.fabricDetails}</Detail> : null}

@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ListingFilters } from '@/components/store/filters';
 import { ProductCard, ProductGrid } from '@/components/store/product-card';
+import { WishlistButton } from '@/components/store/wishlist-button';
+import { getCustomer } from '@/lib/customer-auth';
+import { wishlistProductIds } from '@/lib/wishlist/core';
 import { listStoreCategories, listStoreProducts, STORE_PAGE_SIZE, type StoreSort } from '@/lib/catalog/store-queries';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +26,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const pageNumber = Number(one(params.page));
   const page = Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
 
+  const customer = await getCustomer();
+  const saved = new Set(customer ? await wishlistProductIds(customer.id) : []);
   const [{ rows, total }, categories] = await Promise.all([
     listStoreProducts({ category, q, size, sort, flag, page }),
     listStoreCategories(),
@@ -83,7 +88,18 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       ) : (
         <ProductGrid>
           {rows.map((product, index) => (
-            <ProductCard key={product.id} product={product} priority={index < 4} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              priority={index < 4}
+              action={
+                <WishlistButton
+                  productId={product.id}
+                  initialSaved={saved.has(product.id)}
+                  signedIn={Boolean(customer)}
+                />
+              }
+            />
           ))}
         </ProductGrid>
       )}
